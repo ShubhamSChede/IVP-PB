@@ -37,6 +37,48 @@ function Rank({ rank, size = "md" }) {
   );
 }
 
+// Desktop columns, shared by the gold block and ranks 5–10 so they line up.
+const COLS = "md:grid-cols-[2.5rem_minmax(0,1fr)_repeat(7,4.25rem)_3.5rem]";
+const PAD = SLANT + 14; // content inset inside the parallelogram (and the table below, to align)
+
+// Twinkling sparkles on the gold block: [position, size, delay].
+const SPARKLES = [
+  [{ top: "8%", right: "8%" }, 18, "0s"],
+  [{ top: "48%", left: "3.5%" }, 12, "1.1s"],
+  [{ bottom: "10%", right: "14%" }, 14, "2.2s"],
+  [{ top: "14%", left: "44%" }, 10, "3s"],
+  [{ bottom: "18%", left: "30%" }, 9, "1.7s"],
+];
+
+/** Phones: labelled stat strip under the team name. */
+function StatStrip({ r, onGold = false }) {
+  const label = onGold ? "text-on-accent/60" : "text-muted";
+  const value = onGold ? "text-on-accent" : "text-ink-strong";
+  const diffCls = onGold ? value : r.diff > 0 ? "text-accent-ink" : r.diff < 0 ? "text-danger/80" : value;
+  // [label, short label for very narrow phones, value, colour]
+  const cells = [
+    ["Sets", "Sets", `${r.setsWon}-${r.setsLost}`, value],
+    ["Pts for", "For", r.ptsFor, value],
+    ["Pts ag.", "Agst", r.ptsAgainst, value],
+    ["Diff", "Diff", signed(r.diff), diffCls],
+  ];
+  return (
+    <span className="col-start-2 col-end-4 mt-1.5 md:hidden">
+      <span className="grid grid-cols-4 gap-1">
+        {cells.map(([k, short, v, cls]) => (
+          <span key={k} className="min-w-0">
+            <span className={`block truncate text-[9.5px] font-semibold uppercase tracking-[0.08em] not-italic ${label}`}>
+              <span className="max-[359px]:hidden">{k}</span>
+              <span className="hidden max-[359px]:inline">{short}</span>
+            </span>
+            <span className={`block text-[13px] font-semibold tabular-nums ${cls}`}>{v}</span>
+          </span>
+        ))}
+      </span>
+    </span>
+  );
+}
+
 export function useStandings() {
   const { teams, matches } = useLiveData();
   return computeStandings(teams, matches);
@@ -49,8 +91,18 @@ export function useStandings() {
 export function TopFour({ rows, compact = false, qual = true }) {
   const top = rows.slice(0, TOP);
   return (
-    <section className="bg-accent italic text-on-accent" style={{ clipPath: PARALLELOGRAM }} aria-label="Top 4: playoff places">
-      <div style={{ paddingLeft: SLANT + 14, paddingRight: SLANT + 14 }} className={compact ? "py-3" : "py-4"}>
+    <div className="relative isolate">
+      {/* Soft gold glow underneath (static, so it costs nothing to animate) */}
+      <span className="pointer-events-none absolute inset-x-[8%] -bottom-2 -z-10 h-1/2 bg-accent/45 blur-2xl" aria-hidden="true" />
+    <section className="tf-ring relative italic text-on-accent" style={{ clipPath: PARALLELOGRAM }} aria-label="Top 4: playoff places">
+     <div className="tf-face relative m-[3px] overflow-hidden" style={{ clipPath: PARALLELOGRAM }}>
+      <span className="tf-sheen" aria-hidden="true" />
+      {SPARKLES.map(([pos, size, delay], i) => (
+        <svg key={i} className="tf-sparkle" style={{ ...pos, width: size, height: size, animationDelay: delay }} viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 0c.8 6.4 4.8 10.6 12 12-7.2 1.4-11.2 5.6-12 12-.8-6.4-4.8-10.6-12-12C7.2 10.6 11.2 6.4 12 0Z" fill="#fffaf0" />
+        </svg>
+      ))}
+      <div style={{ paddingLeft: PAD, paddingRight: PAD }} className={`relative ${compact ? "py-3" : "py-4"}`}>
         {!compact && (
           <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.25em] text-on-accent/70">
             Playoff zone · Top {TOP}
@@ -59,7 +111,7 @@ export function TopFour({ rows, compact = false, qual = true }) {
 
         {/* Desktop column headers (full view only) */}
         {!compact && (
-          <div className="hidden grid-cols-[2.5rem_minmax(0,1fr)_repeat(7,4.25rem)_3.5rem] gap-2 border-b border-on-accent/20 pb-2 text-xs font-semibold text-on-accent/70 md:grid">
+          <div className={`hidden gap-2 border-b border-on-accent/20 pb-2 text-xs font-semibold text-on-accent/70 md:grid ${COLS}`}>
             {["#", "Team", "P", "W", "L", "Sets", "Pts for", "Pts ag.", "Diff", ""].map((h, i) => (
               <span key={i} className={h === "Team" ? "" : "text-center"}>{h}</span>
             ))}
@@ -71,27 +123,22 @@ export function TopFour({ rows, compact = false, qual = true }) {
             <li key={r.teamId}>
               <Link
                 href={`/teams/${r.team.code}`}
-                className={`grid items-center gap-2 tabular-nums hover:bg-on-accent/5 ${compact ? "grid-cols-[2rem_minmax(0,1fr)_auto] py-2" : "grid-cols-[2.5rem_minmax(0,1fr)_auto] py-2.5 md:grid-cols-[2.5rem_minmax(0,1fr)_repeat(7,4.25rem)_3.5rem]"}`}
+                className={`grid items-center gap-x-2 tabular-nums hover:bg-on-accent/5 ${compact ? "grid-cols-[2rem_minmax(0,1fr)_auto] py-2" : `grid-cols-[2.25rem_minmax(0,1fr)_auto] py-3 md:py-2.5 ${COLS}`}`}
               >
                 <Rank rank={r.rank} size={compact ? "sm" : "md"} />
 
-                {/* Team (+ phone stats line) */}
-                <span className="min-w-0">
-                  <span className="flex items-center gap-2">
-                    <span className={`truncate font-bold ${compact ? "text-[15px]" : "text-base"}`}>{r.team.name}</span>
-                    {!compact && <span className="md:hidden">{qual && <Qual rank={r.rank} onGold />}</span>}
-                  </span>
-                  {!compact && (
-                    <span className="block text-xs font-medium text-on-accent/70 md:hidden">
-                      Sets {r.setsWon}-{r.setsLost} · Diff {signed(r.diff)} · P {r.played}
-                    </span>
-                  )}
-                </span>
+                <span className={`min-w-0 truncate font-bold ${compact ? "text-[15px]" : "text-base"}`}>{r.team.name}</span>
 
                 {/* Record (phones / compact) */}
                 <span className={`font-bold ${compact ? "text-sm" : "text-xl md:hidden"}`}>
                   <Flash value={`${r.wins}-${r.losses}`} />
                 </span>
+
+                {/* Phones: Q1/Elim tag under the rank, stat strip under the name */}
+                {!compact && (
+                  <span className="col-start-1 mt-1.5 flex justify-center self-end md:hidden">{qual && <Qual rank={r.rank} onGold />}</span>
+                )}
+                {!compact && <StatStrip r={r} onGold />}
 
                 {/* Desktop columns */}
                 {!compact && (
@@ -111,7 +158,9 @@ export function TopFour({ rows, compact = false, qual = true }) {
           ))}
         </ol>
       </div>
+     </div>
     </section>
+    </div>
   );
 }
 
@@ -186,61 +235,40 @@ export default function StandingsView() {
         <>
           <TopFour rows={rows} qual={!active.round || active.round === 3} />
 
-          {/* Ranks 5–10 — detached from the playoff block */}
-          <div className="mt-8">
-            {/* Phones: cards */}
-            <ol className="space-y-2 md:hidden">
-              {rest.map((r) => (
-                <li key={r.teamId}>
-                  <Link
-                    href={`/teams/${r.team.code}`}
-                    className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-3 active:bg-surface-2"
-                  >
-                    <span className="text-muted"><Rank rank={r.rank} /></span>
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-base text-ink-strong">{r.team.name}</p>
-                      <p className="text-xs font-medium text-muted tabular-nums">
-                        Sets {r.setsWon}-{r.setsLost} · Diff {signed(r.diff)} · P {r.played}
-                      </p>
-                    </div>
-                    <span className="text-xl tabular-nums text-ink-strong">
-                      <Flash value={`${r.wins}-${r.losses}`} />
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ol>
-
-            {/* Tablet / desktop: table */}
-            <div className="hidden overflow-hidden rounded-2xl border border-line md:block">
-              <table className="w-full text-sm tabular-nums">
-                <thead className="bg-surface text-left text-xs text-muted">
-                  <tr>
-                    {["#", "Team", "P", "W", "L", "Sets", "Pts for", "Pts ag.", "Diff"].map((h) => (
-                      <th key={h} className={`px-3 py-3 font-semibold ${h === "Team" ? "" : "text-center"}`}>{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line/70">
-                  {rest.map((r) => (
-                    <tr key={r.teamId}>
-                      <td className="px-3 py-3 text-center text-muted"><Rank rank={r.rank} size="sm" /></td>
-                      <td className="px-3 py-3">
-                        <Link href={`/teams/${r.team.code}`} className="text-base text-ink-strong hover:text-accent-ink">{r.team.name}</Link>
-                      </td>
-                      <td className="px-3 text-center">{r.played}</td>
-                      <td className="px-3 text-center text-ink-strong"><Flash value={r.wins} /></td>
-                      <td className="px-3 text-center">{r.losses}</td>
-                      <td className="px-3 text-center"><Flash value={`${r.setsWon}-${r.setsLost}`} /></td>
-                      <td className="px-3 text-center">{r.ptsFor}</td>
-                      <td className="px-3 text-center">{r.ptsAgainst}</td>
-                      <td className={`px-3 text-center ${r.diff > 0 ? "text-accent-ink" : r.diff < 0 ? "text-danger/80" : ""}`}>{signed(r.diff)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+          {/* Playoff cut-off */}
+          <div className="my-6 flex items-center gap-3" aria-hidden="true">
+            <span className="h-px flex-1 border-t border-dashed border-accent" />
+            <span className="text-[10px] font-semibold uppercase tracking-[0.3em] text-accent-ink">Playoff line</span>
+            <span className="h-px flex-1 border-t border-dashed border-accent" />
           </div>
+
+          {/* Ranks 5–10: one table, columns aligned with the gold block on md+ */}
+          <ol className="divide-y divide-line/70 border border-line bg-surface md:border-x-0" aria-label="Ranks 5 to 10">
+            {rest.map((r) => (
+              <li key={r.teamId}>
+                <Link
+                  href={`/teams/${r.team.code}`}
+                  className={`group relative grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-2 px-3 py-3 tabular-nums transition-colors hover:bg-surface-2 active:bg-surface-2 md:px-[var(--pad)] md:py-3 ${COLS}`}
+                  style={{ "--pad": `${PAD}px` }}
+                >
+                  <span className="absolute inset-y-0 left-0 w-[3px] bg-accent opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
+                  <span className="text-muted"><Rank rank={r.rank} /></span>
+                  <span className="min-w-0 truncate text-base text-ink-strong">{r.team.name}</span>
+                  <span className="text-xl font-semibold text-ink-strong md:hidden"><Flash value={`${r.wins}-${r.losses}`} /></span>
+                  <StatStrip r={r} />
+
+                  <span className="hidden text-center text-sm text-muted md:block">{r.played}</span>
+                  <span className="hidden text-center text-sm font-bold text-ink-strong md:block"><Flash value={r.wins} /></span>
+                  <span className="hidden text-center text-sm md:block">{r.losses}</span>
+                  <span className="hidden text-center text-sm md:block"><Flash value={`${r.setsWon}-${r.setsLost}`} /></span>
+                  <span className="hidden text-center text-sm md:block">{r.ptsFor}</span>
+                  <span className="hidden text-center text-sm md:block">{r.ptsAgainst}</span>
+                  <span className={`hidden text-center text-sm font-semibold md:block ${r.diff > 0 ? "text-accent-ink" : r.diff < 0 ? "text-danger/80" : ""}`}>{signed(r.diff)}</span>
+                  <span className="hidden md:block" />
+                </Link>
+              </li>
+            ))}
+          </ol>
         </>
       )}
     </div>
