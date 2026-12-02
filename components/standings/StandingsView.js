@@ -41,15 +41,6 @@ function Rank({ rank, size = "md" }) {
 const COLS = "md:grid-cols-[2.5rem_minmax(0,1fr)_repeat(7,4.25rem)_3.5rem]";
 const PAD = SLANT + 14; // content inset inside the parallelogram (and the table below, to align)
 
-// Twinkling sparkles on the gold block: [position, size, delay].
-const SPARKLES = [
-  [{ top: "8%", right: "8%" }, 18, "0s"],
-  [{ top: "48%", left: "3.5%" }, 12, "1.1s"],
-  [{ bottom: "10%", right: "14%" }, 14, "2.2s"],
-  [{ top: "14%", left: "44%" }, 10, "3s"],
-  [{ bottom: "18%", left: "30%" }, 9, "1.7s"],
-];
-
 /** Phones: labelled stat strip under the team name. */
 function StatStrip({ r, onGold = false }) {
   const label = onGold ? "text-on-accent/60" : "text-muted";
@@ -97,11 +88,6 @@ export function TopFour({ rows, compact = false, qual = true }) {
     <section className="tf-ring relative italic text-on-accent" style={{ clipPath: PARALLELOGRAM }} aria-label="Top 4: playoff places">
      <div className="tf-face relative m-[3px] overflow-hidden" style={{ clipPath: PARALLELOGRAM }}>
       <span className="tf-sheen" aria-hidden="true" />
-      {SPARKLES.map(([pos, size, delay], i) => (
-        <svg key={i} className="tf-sparkle" style={{ ...pos, width: size, height: size, animationDelay: delay }} viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M12 0c.8 6.4 4.8 10.6 12 12-7.2 1.4-11.2 5.6-12 12-.8-6.4-4.8-10.6-12-12C7.2 10.6 11.2 6.4 12 0Z" fill="#fffaf0" />
-        </svg>
-      ))}
       <div style={{ paddingLeft: PAD, paddingRight: PAD }} className={`relative ${compact ? "py-3" : "py-4"}`}>
         {!compact && (
           <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-[0.25em] text-on-accent/70">

@@ -207,7 +207,7 @@ button, .press {
   .splash-ball-x { transform: translateX(113px); }
 }
 
-/* Top-4 gold block: revolving border lights, metallic face, light sweep, sparkles */
+/* Top-4 gold block: revolving border lights, metallic face, light sweep */
 @property --tf-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 .tf-ring {
   background: conic-gradient(from var(--tf-a),
@@ -227,18 +227,8 @@ button, .press {
   animation: tf-sheen 6s ease-in-out infinite;
 }
 @keyframes tf-sheen { 0%, 60% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
-.tf-sparkle {
-  position: absolute; pointer-events: none; opacity: 0;
-  filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 8px rgb(255 240 200 / 0.9));
-  animation: tf-twinkle 4s ease-in-out infinite;
-}
-@keyframes tf-twinkle {
-  0%, 100% { opacity: 0; transform: scale(0.4) rotate(0deg); }
-  15% { opacity: 1; transform: scale(1) rotate(45deg); }
-  30% { opacity: 0; transform: scale(0.4) rotate(90deg); }
-}
 @media (prefers-reduced-motion: reduce) {
-  .tf-ring, .tf-sheen, .tf-sparkle { animation: none; }
+  .tf-ring, .tf-sheen { animation: none; }
 }
 
 /* Live score ticker (stock-tape style) */
