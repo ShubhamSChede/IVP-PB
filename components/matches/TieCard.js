@@ -107,12 +107,24 @@ function LockToggle({ active, onClick, label, held }) {
   );
 }
 
-function TeamName({ team, fallback, cls, align = "left" }) {
-  if (!team) return <p className={`min-w-0 truncate text-base text-muted sm:text-lg ${align === "right" ? "text-right" : ""}`}>{fallback}</p>;
+// Long names shrink a step and wrap onto a second line instead of "…".
+// A single word too long for the column gets a hyphen (hyphens-auto), and
+// overflow-wrap:anywhere is the last resort.
+function nameSize(name = "") {
+  name = String(name);
+  const longestWord = Math.max(0, ...name.split(/\s+/).map((w) => w.length));
+  if (name.length > 22 || longestWord > 11) return "text-[13px] sm:text-base";
+  if (name.length > 14 || longestWord > 9) return "text-sm sm:text-[17px]";
+  return "text-base sm:text-lg";
+}
+
+function TeamName({ team, fallback, cls, size, align = "left" }) {
+  const base = `min-w-0 leading-tight hyphens-auto [overflow-wrap:anywhere] ${size} ${align === "right" ? "text-right" : ""}`;
+  if (!team) return <p className={`${base} text-muted`}>{fallback}</p>;
   return (
     <Link
       href={`/teams/${team.code}`}
-      className={`min-w-0 truncate text-base sm:text-lg ${cls} ${align === "right" ? "text-right" : ""} hover:underline`}
+      className={`${base} ${cls} hover:underline`}
     >
       {team.name}
     </Link>
@@ -175,6 +187,8 @@ export default function TieCard({ match, compact = false }) {
 
   const nameCls = (side) => (r.winnerSide === side ? "text-accent-ink" : r.winnerSide ? "text-muted" : "text-ink-strong");
   const showCourts = !compact || r.status !== "pending";
+  // Both names in a card share one size, picked by the longer name.
+  const nameSz = nameSize([A?.name ?? placeholder(match, "a"), B?.name ?? placeholder(match, "b")].reduce((x, y) => (String(y).length > String(x).length ? y : x), ""));
 
   return (
     <article
@@ -196,12 +210,12 @@ export default function TieCard({ match, compact = false }) {
       </div>
 
       {/* Teams + sets */}
-      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3">
-        <TeamName team={A} fallback={placeholder(match, "a")} cls={nameCls("a")} />
-        <p className="text-2xl tabular-nums text-ink-strong">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 min-[360px]:gap-3">
+        <TeamName team={A} fallback={placeholder(match, "a")} cls={nameCls("a")} size={nameSz} />
+        <p className="text-xl tabular-nums text-ink-strong min-[360px]:text-2xl">
           <Flash value={r.setsA} /> <span className="text-muted">–</span> <Flash value={r.setsB} />
         </p>
-        <TeamName team={B} fallback={placeholder(match, "b")} cls={nameCls("b")} align="right" />
+        <TeamName team={B} fallback={placeholder(match, "b")} cls={nameCls("b")} size={nameSz} align="right" />
       </div>
 
       {editingHere.length > 0 && (

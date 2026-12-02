@@ -106,7 +106,7 @@ function Feed() {
 /** Where to find match video (venue cameras, not on this site). */
 const FIELDFLICKS = [
   ["Android", "https://play.google.com/store/apps/details?id=com.fieldflicks"],
-  ["iPhone", "https://apps.apple.com/search?term=FieldFlicks"],
+  ["iPhone", "https://apps.apple.com/app/fieldflicks/id6748699743"],
 ];
 
 export function ReplaysNote() {
