@@ -11,6 +11,8 @@ const pct = (r) => `${Math.round(r * 100)}%`;
 const diffCls = (d) => (d > 0 ? "text-accent-ink" : d < 0 ? "text-danger/80" : "text-ink-strong");
 const MIN_SETS_FOR_RATE = 2; // "Best win rate" needs a few sets to mean anything
 
+const PAGE_SIZE = 10;
+
 const SORTS = [
   ["won", "Sets won"],
   ["rate", "Win %"],
@@ -72,16 +74,55 @@ function Strip({ cells }) {
   );
 }
 
+/** Prev · page numbers · Next, plus "11–20 of 60". */
+function Pager({ page, pages, from, to, total, onChange }) {
+  const btn = "grid h-10 min-w-10 place-items-center border px-3 text-sm font-semibold tabular-nums transition-colors disabled:opacity-35";
+  return (
+    <nav aria-label="Players pages" className="mt-4 flex flex-wrap items-center justify-between gap-3">
+      <p className="text-xs font-medium text-muted tabular-nums">
+        {from}–{to} of {total} players
+      </p>
+      <div className="flex items-center gap-1">
+        <button className={`${btn} border-line text-ink hover:border-accent`} disabled={page === 0} onClick={() => onChange(page - 1)} aria-label="Previous page">
+          ‹ Prev
+        </button>
+        {/* Phones: "2 / 6"; wider screens: every page number */}
+        <span className="px-3 text-sm font-semibold tabular-nums text-ink-strong sm:hidden">
+          {page + 1} / {pages}
+        </span>
+        {Array.from({ length: pages }, (_, p) => (
+          <button
+            key={p}
+            onClick={() => onChange(p)}
+            aria-current={p === page ? "page" : undefined}
+            className={`${btn.replace("grid ", "hidden sm:grid ")} ${p === page ? "border-on-accent bg-on-accent text-accent" : "border-line text-muted hover:text-ink"}`}
+          >
+            {p + 1}
+          </button>
+        ))}
+        <button className={`${btn} border-line text-ink hover:border-accent`} disabled={page === pages - 1} onClick={() => onChange(page + 1)} aria-label="Next page">
+          Next ›
+        </button>
+      </div>
+    </nav>
+  );
+}
+
 const COLS = "lg:grid-cols-[2.5rem_minmax(0,1.4fr)_minmax(0,1fr)_repeat(6,4.25rem)]";
 
 export default function PlayersView() {
   const { teams, players, matches, loaded, error } = useLiveData();
   const [sort, setSort] = useState("won");
   const [teamFilter, setTeamFilter] = useState("all");
+  const [page, setPage] = useState(0);
 
   const { rows, pairs, coverage } = playerLeaderboard({ teams, players, matches });
   const ranked = sortPlayers(rows, sort);
-  const shown = teamFilter === "all" ? ranked : ranked.filter((r) => r.team?.id === teamFilter);
+  const filtered = teamFilter === "all" ? ranked : ranked.filter((r) => r.team?.id === teamFilter);
+  const pages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const current = Math.min(page, pages - 1);
+  const offset = current * PAGE_SIZE;
+  const shown = filtered.slice(offset, offset + PAGE_SIZE);
   const anyData = coverage.recordedSets > 0;
 
   return (
@@ -108,14 +149,17 @@ export default function PlayersView() {
           <Highlights rows={rows} pairs={pairs} />
 
           {/* Controls */}
-          <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div id="players-list" className="mb-3 flex scroll-mt-32 flex-col gap-2 sm:flex-row sm:items-center">
             <div role="tablist" aria-label="Sort players by" className="grid grid-cols-3 gap-1 border border-line bg-surface-2 p-1 sm:w-80">
               {SORTS.map(([key, label]) => (
                 <button
                   key={key}
                   role="tab"
                   aria-selected={sort === key}
-                  onClick={() => setSort(key)}
+                  onClick={() => {
+                    setSort(key);
+                    setPage(0);
+                  }}
                   className={`h-9 whitespace-nowrap rounded-[3px] px-2 text-[13px] font-semibold transition-colors ${sort === key ? "bg-on-accent text-accent shadow-sm" : "text-muted hover:text-ink"}`}
                 >
                   {label}
@@ -124,7 +168,10 @@ export default function PlayersView() {
             </div>
             <select
               value={teamFilter}
-              onChange={(e) => setTeamFilter(e.target.value)}
+              onChange={(e) => {
+                setTeamFilter(e.target.value);
+                setPage(0);
+              }}
               aria-label="Filter by team"
               className="h-11 w-full border border-line bg-surface px-3 text-sm text-ink-strong sm:w-60"
             >
@@ -148,7 +195,7 @@ export default function PlayersView() {
               return (
                 <li key={r.player.id}>
                   <div className={`grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-2 px-3 py-3 tabular-nums lg:px-4 ${COLS} ${none ? "opacity-55" : ""}`}>
-                    <span className="text-center text-base font-semibold text-muted">{none ? "–" : i + 1}</span>
+                    <span className="text-center text-base font-semibold text-muted">{none ? "–" : offset + i + 1}</span>
                     <span className="min-w-0">
                       <span className="block truncate text-base font-semibold text-ink-strong">
                         {r.player.name}
@@ -194,6 +241,20 @@ export default function PlayersView() {
               );
             })}
           </ol>
+
+          {pages > 1 && (
+            <Pager
+              page={current}
+              pages={pages}
+              from={offset + 1}
+              to={offset + shown.length}
+              total={filtered.length}
+              onChange={(p) => {
+                setPage(p);
+                document.getElementById("players-list")?.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+            />
+          )}
 
           {/* Top pairs */}
           {pairs.length > 0 && (
