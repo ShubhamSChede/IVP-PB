@@ -19,7 +19,7 @@ const DESKTOP = [
   { href: "/matches", label: "Matches" },
   { href: "/standings", label: "Standings" },
   { href: "/chat", label: "Chat", badge: true },
-  { href: "/more", label: "More", also: ["/teams", "/schedule", "/rules"] },
+  { href: "/more", label: "More", also: ["/teams", "/players", "/schedule", "/rules"] },
 ];
 // Phones & tablets: app-style bottom tab bar (5 tabs max).
 const TABS = [
@@ -27,7 +27,7 @@ const TABS = [
   { href: "/matches", label: "Matches", icon: "matches" },
   { href: "/standings", label: "Table", icon: "standings", also: ["/teams"] },
   { href: "/chat", label: "Chat", icon: "chat", badge: true },
-  { href: "/more", label: "More", icon: "more", also: ["/schedule", "/rules"] },
+  { href: "/more", label: "More", icon: "more", also: ["/players", "/schedule", "/rules"] },
 ];
 
 const isActive = (path, item) =>

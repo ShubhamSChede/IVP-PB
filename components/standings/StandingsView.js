@@ -180,9 +180,14 @@ export default function StandingsView() {
   return (
     <div>
       <PageTitle title="Standings" subtitle="Tie wins → sets won → point diff → points for. Top 2 to Qualifier 1, 3rd–4th to the Eliminator.">
-        <Link href="/teams" className="flex h-11 items-center rounded-md border border-line px-4 text-sm text-muted hover:text-ink">
-          All teams
-        </Link>
+        <div className="flex gap-2">
+          <Link href="/players" className="flex h-11 items-center rounded-md border border-line px-4 text-sm text-muted hover:text-ink">
+            Players
+          </Link>
+          <Link href="/teams" className="flex h-11 items-center rounded-md border border-line px-4 text-sm text-muted hover:text-ink">
+            All teams
+          </Link>
+        </div>
       </PageTitle>
       <p className="-mt-2 mb-3 text-xs font-medium text-muted lg:hidden">Tap a team for its history and player stats.</p>
       {error && <ErrorNote message={error} />}

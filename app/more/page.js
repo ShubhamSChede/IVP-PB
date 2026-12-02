@@ -6,6 +6,7 @@ import DangerZone from "@/components/more/DangerZone";
 
 const LINKS = [
   { href: "/teams", label: "Teams", desc: "Rosters, history & player stats", icon: "teams" },
+  { href: "/players", label: "Players", desc: "Leaderboard, win rates & top pairs", icon: "player" },
   { href: "/schedule", label: "Schedule", desc: "Every wave, 3:30 PM – 10:00 PM", icon: "schedule" },
   { href: "/rules", label: "Rules", desc: "On-court rulings & tournament format", icon: "rules" },
 ];
