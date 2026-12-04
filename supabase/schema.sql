@@ -232,3 +232,13 @@ create table if not exists verified_members (
 -- RLS on with NO policies: the public (anon) key can't read or write it at
 -- all. Only the server (service role) uses this table.
 alter table verified_members enable row level security;
+
+
+create table if not exists site_viewers (
+  device   text primary key,                  -- hash of the device cookie
+  seen_at  timestamptz not null default now()
+);
+create index if not exists site_viewers_seen_idx on site_viewers(seen_at);
+
+-- RLS on with NO policies: only the server (service role) touches this table.
+alter table site_viewers enable row level security;

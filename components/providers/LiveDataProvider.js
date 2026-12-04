@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { getBrowserSupabase } from "@/lib/supabase/browser";
 
 // One realtime channel for the core tables, shared by every page, so moving
@@ -8,6 +8,14 @@ import { getBrowserSupabase } from "@/lib/supabase/browser";
 // Flow: load all → subscribe to postgres_changes → patch rows in place.
 // Re-loads on reconnect, when the tab becomes visible, and when back online,
 // so a phone woken from sleep is never stale.
+// Safety nets for game day (Supabase can drop realtime connections when a
+// crowd pushes it past its message limit): while disconnected, everything is
+// re-fetched every 20s; while connected, scores + feed are re-fetched every
+// 60s in case an update was missed. Only while the page is visible.
+
+const OFFLINE_POLL_MS = 20_000;
+const SAFETY_REFRESH_MS = 60_000;
+const CORE = ["matches", "activity_log"];
 
 const TABLES = {
   teams: { pk: "id", order: "sort" },
@@ -46,6 +54,26 @@ function upsert(table, rows, incoming) {
   return sortRows(table, [...map.values()]);
 }
 
+/** a is a newer copy of the same row than b (rows with updated_at only). */
+const isNewer = (a, b) => Boolean(a?.updated_at && b?.updated_at) && Date.parse(a.updated_at) > Date.parse(b.updated_at);
+
+/**
+ * Merge a fetched snapshot into what's on screen. A snapshot can be older than
+ * a realtime update that arrived while it was in flight, so for any row we
+ * already have a NEWER copy of (updated_at), keep ours. Full loads drop rows
+ * missing from the snapshot (deletions); quiet refreshes keep them.
+ */
+function mergeSnapshot(table, current, snapshot, keepMissing) {
+  const pk = TABLES[table].pk;
+  const mine = new Map(current.map((r) => [r[pk], r]));
+  const out = new Map(keepMissing ? mine : []);
+  for (const row of snapshot) {
+    const have = mine.get(row[pk]);
+    out.set(row[pk], isNewer(have, row) ? have : row);
+  }
+  return sortRows(table, [...out.values()]);
+}
+
 const empty = Object.fromEntries(Object.keys(TABLES).map((t) => [t, []]));
 
 export function LiveDataProvider({ children }) {
@@ -58,11 +86,20 @@ export function LiveDataProvider({ children }) {
     typeof window === "undefined" ? "" : localStorage.getItem(CHAT_SEEN_KEY) ?? ""
   );
 
-  const loadAll = useCallback(async () => {
+  const connRef = useRef("connecting");
+  useEffect(() => {
+    connRef.current = connection;
+  }, [connection]);
+
+  /** Load every table, or just `only` (array of table names) for a quiet refresh. */
+  const load = useCallback(async (only) => {
     const sb = getBrowserSupabase();
+    const partial = Array.isArray(only);
     try {
       const results = await Promise.all(
-        Object.entries(TABLES).map(async ([table, cfg]) => {
+        Object.entries(TABLES)
+          .filter(([table]) => !partial || only.includes(table))
+          .map(async ([table, cfg]) => {
           let q = sb.from(table).select("*").order(cfg.order, { ascending: !cfg.desc });
           if (cfg.limit) q = q.limit(cfg.limit);
           const { data: rows, error: err } = await q;
@@ -78,14 +115,19 @@ export function LiveDataProvider({ children }) {
           return [table, rows];
         })
       );
-      setData(Object.fromEntries(results));
+      setData((prev) => {
+        const next = { ...prev };
+        for (const [table, rows] of results) next[table] = mergeSnapshot(table, prev[table], rows, partial);
+        return next;
+      });
       setError(null);
     } catch (e) {
-      setError(e.message || "Could not load data");
+      if (!partial) setError(e.message || "Could not load data"); // quiet refreshes fail silently
     } finally {
-      setLoaded(true);
+      if (!partial) setLoaded(true);
     }
   }, []);
+  const loadAll = useCallback(() => load(), [load]);
 
   useEffect(() => {
     const sb = getBrowserSupabase();
@@ -129,14 +171,27 @@ export function LiveDataProvider({ children }) {
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("online", loadAll);
 
+    // Safety nets: poll while realtime is down; light refresh while it's up.
+    let lastSafety = Date.now();
+    const poll = setInterval(() => {
+      if (document.visibilityState !== "visible") return;
+      if (connRef.current !== "live") {
+        loadAll();
+      } else if (Date.now() - lastSafety >= SAFETY_REFRESH_MS) {
+        lastSafety = Date.now();
+        load(CORE);
+      }
+    }, OFFLINE_POLL_MS);
+
     return () => {
+      clearInterval(poll);
       clearTimeout(first);
       document.removeEventListener("visibilitychange", onVisible);
       window.removeEventListener("online", loadAll);
       sb.removeChannel(channel);
       sb.removeChannel(extra);
     };
-  }, [loadAll]);
+  }, [load, loadAll]);
 
   /** Apply rows returned by our API immediately (realtime echo is harmless). */
   const applyRows = useCallback((table, rows) => {

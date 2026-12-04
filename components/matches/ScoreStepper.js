@@ -6,6 +6,8 @@ import Icon from "@/components/ui/Icon";
 // Thumb-friendly score input: [−] [ 15 ] [+]  (44px targets, numeric keypad).
 // Optimistic: shows the draft instantly, saves after a short pause (so tapping
 // + five times = one write), and falls back to the server value on failure.
+// Saves run one after another (queue), so on slow venue Wi-Fi an older save can
+// never land after a newer one and roll the score back.
 
 const DEBOUNCE_MS = 450;
 
@@ -15,6 +17,7 @@ export default function ScoreStepper({ value, onSave, label, highlight = false, 
   const timer = useRef(null);
   const seq = useRef(0);
   const latest = useRef(null);
+  const queue = useRef(Promise.resolve()); // saves run strictly in order
 
   const saveRef = useRef(onSave);
   useEffect(() => {
@@ -26,7 +29,8 @@ export default function ScoreStepper({ value, onSave, label, highlight = false, 
       if (!timer.current) return;
       clearTimeout(timer.current);
       const v = latest.current;
-      saveRef.current(v === "" || v == null ? null : Number(v));
+      const value = v === "" || v == null ? null : Number(v);
+      queue.current = queue.current.then(() => saveRef.current(value)).catch(() => {});
     },
     []
   );
@@ -36,8 +40,13 @@ export default function ScoreStepper({ value, onSave, label, highlight = false, 
     timer.current = null;
     const mine = ++seq.current;
     setSaving(true);
+    const value = next === "" || next == null ? null : Number(next);
+    const run = queue.current.then(() => saveRef.current(value));
+    queue.current = run.catch(() => {}); // a failed save mustn't block later ones
     try {
-      await onSave(next === "" || next == null ? null : Number(next));
+      await run;
+    } catch {
+      // the caller already showed the error; the server value shows again below
     } finally {
       if (seq.current === mine) {
         setSaving(false);

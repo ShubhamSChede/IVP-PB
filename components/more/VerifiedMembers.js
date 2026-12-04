@@ -90,7 +90,7 @@ export default function VerifiedMembers() {
         <VerifiedTick size={14} /> Verified members · organisers
       </p>
       <p className="mt-1 text-sm font-medium text-muted">
-        They join the chat as <span className="font-semibold text-ink">Name#code</span> once and get a blue tick. Nobody else can use the name.
+        They join the chat as <span className="font-semibold text-ink">Name#code</span> once and get a blue tick. Others can still use the name, but only the real one has the tick.
       </p>
 
       {error ? (

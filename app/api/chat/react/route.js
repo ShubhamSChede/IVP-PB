@@ -1,6 +1,5 @@
-import { createHash, randomBytes } from "node:crypto";
-import { cookies } from "next/headers";
 import { getAdminSupabase } from "@/lib/supabase/admin";
+import { clientIp, deviceId, limiter } from "@/lib/device";
 
 // Reactions. Each device gets a random httpOnly cookie; the public table only
 // ever sees a hash of it ("reactor"), so nobody can react on someone's behalf.
@@ -9,31 +8,21 @@ import { getAdminSupabase } from "@/lib/supabase/admin";
 //   POST /api/chat/react { messageId, emoji: null } → remove it
 
 const EMOJIS = new Set(["like", "dislike", "heart", "laugh", "cry"]);
-const COOKIE = "pb_cid";
-const recent = new Map(); // ip -> timestamps (30 / minute)
+const perDevice = limiter(30, 60_000);
+const perIp = limiter(300, 60_000); // a whole venue shares one IP
 
-async function reactorId() {
-  const jar = await cookies();
-  let cid = jar.get(COOKIE)?.value;
-  if (!cid || !/^[a-f0-9]{32}$/.test(cid)) {
-    cid = randomBytes(16).toString("hex");
-    jar.set(COOKIE, cid, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 365 });
-  }
-  return createHash("sha256").update(cid).digest("hex").slice(0, 24);
-}
+const reactorId = deviceId;
 
 export async function GET() {
   return Response.json({ reactor: await reactorId() });
 }
 
 export async function POST(request) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  const now = Date.now();
-  const times = (recent.get(ip) ?? []).filter((t) => now - t < 60_000);
-  if (times.length >= 30) return Response.json({ error: "Too many reactions — wait a minute" }, { status: 429 });
-  times.push(now);
-  recent.set(ip, times);
-  if (recent.size > 5000) recent.clear();
+  const ip = clientIp(request);
+  const me = await reactorId();
+  if (perDevice.over(me) || perIp.over(ip)) return Response.json({ error: "Too many reactions — wait a minute" }, { status: 429 });
+  perDevice.hit(me);
+  perIp.hit(ip);
 
   const { messageId, emoji } = await request.json().catch(() => ({}));
   const id = Number(messageId);

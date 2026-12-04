@@ -1,16 +1,17 @@
 import { cookies } from "next/headers";
 import { EDIT_COOKIE, createEditToken, editCookieOptions, isValidEditCode } from "@/lib/auth";
+import { clientIp, deviceId, limiter } from "@/lib/device";
 
-// Basic brute-force guard (per server instance): 8 wrong tries per IP per 10 min.
-const attempts = new Map();
-const WINDOW_MS = 10 * 60 * 1000;
-const MAX_TRIES = 8;
+// Brute-force guard (per server instance): 8 wrong codes per device and 40 per
+// IP per 10 minutes. Per device first, so spectators guessing on the venue
+// Wi-Fi (one shared IP) can't lock the organisers out.
+const missByDevice = limiter(8, 10 * 60 * 1000);
+const missByIp = limiter(40, 10 * 60 * 1000);
 
 export async function POST(request) {
-  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
-  const now = Date.now();
-  const entry = attempts.get(ip);
-  if (entry && now - entry.first < WINDOW_MS && entry.count >= MAX_TRIES) {
+  const ip = clientIp(request);
+  const device = await deviceId();
+  if (missByDevice.over(device) || missByIp.over(ip)) {
     return Response.json({ error: "Too many attempts. Try again in a few minutes." }, { status: 429 });
   }
 
@@ -18,12 +19,11 @@ export async function POST(request) {
   const displayName = String(name ?? "").trim().slice(0, 40) || "Organiser";
 
   if (!isValidEditCode(String(code ?? "").trim())) {
-    const fresh = !entry || now - entry.first >= WINDOW_MS;
-    attempts.set(ip, fresh ? { first: now, count: 1 } : { ...entry, count: entry.count + 1 });
+    missByDevice.hit(device);
+    missByIp.hit(ip);
     return Response.json({ error: "Wrong code" }, { status: 401 });
   }
 
-  attempts.delete(ip);
   (await cookies()).set(EDIT_COOKIE, createEditToken(displayName), editCookieOptions);
   return Response.json({ editor: { name: displayName } });
 }
