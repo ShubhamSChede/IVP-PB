@@ -25,8 +25,8 @@ function Highlight({ label, value, who, sub }) {
     <div className="theme-dark flex min-w-0 flex-col justify-between bg-bg p-4">
       <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">{label}</p>
       <p className="mt-2 text-2xl font-bold tabular-nums text-accent-ink">{value}</p>
-      <p className="mt-1 truncate text-sm font-semibold text-ink-strong">{who}</p>
-      {sub && <p className="truncate text-xs font-medium text-muted">{sub}</p>}
+      <p className="text-fit mt-1 text-sm font-semibold leading-tight text-ink-strong">{who}</p>
+      {sub && <p className="text-fit mt-0.5 text-xs font-medium leading-tight text-muted">{sub}</p>}
     </div>
   );
 }
@@ -197,12 +197,12 @@ export default function PlayersView() {
                   <div className={`grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-2 px-3 py-3 tabular-nums lg:px-4 ${COLS} ${none ? "opacity-55" : ""}`}>
                     <span className="text-center text-base font-semibold text-muted">{none ? "–" : offset + i + 1}</span>
                     <span className="min-w-0">
-                      <span className="block truncate text-base font-semibold text-ink-strong">
+                      <span className="text-fit block text-base font-semibold leading-tight text-ink-strong">
                         {r.player.name}
                         {r.player.gender === "F" && <span className="ml-1.5 border border-accent/50 px-1.5 align-middle text-[10px] text-accent-ink">F</span>}
                       </span>
                       {r.team && (
-                        <Link href={`/teams/${r.team.code}`} className="block truncate text-xs font-medium text-muted hover:text-ink lg:hidden">
+                        <Link href={`/teams/${r.team.code}`} className="text-fit block text-xs font-medium leading-tight text-muted hover:text-ink lg:hidden">
                           {r.team.name}
                         </Link>
                       )}
@@ -227,7 +227,7 @@ export default function PlayersView() {
                     )}
 
                     {/* Desktop columns */}
-                    <span className="hidden min-w-0 truncate text-sm lg:block">
+                    <span className="text-fit hidden text-sm leading-tight lg:block">
                       {r.team && <Link href={`/teams/${r.team.code}`} className="hover:text-accent-ink">{r.team.name}</Link>}
                     </span>
                     <span className="hidden text-center text-sm lg:block">{r.sets}</span>
@@ -266,7 +266,7 @@ export default function PlayersView() {
                     <span className="text-center text-base font-semibold text-muted">{i + 1}</span>
                     <span className="min-w-0">
                       <span className="block text-[15px] font-semibold leading-tight text-ink-strong [overflow-wrap:anywhere]">{p.names.join(" & ")}</span>
-                      <span className="block truncate text-xs font-medium text-muted">{p.team?.name}</span>
+                      <span className="text-fit block text-xs font-medium leading-tight text-muted">{p.team?.name}</span>
                     </span>
                     <span className="text-right">
                       <span className="block text-lg font-bold text-ink-strong">{p.won}/{p.sets}</span>

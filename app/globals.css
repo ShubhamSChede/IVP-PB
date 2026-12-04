@@ -103,6 +103,13 @@ button, [role="tab"], nav a, label > span:first-child { font-weight: 600; }
   * { scroll-behavior: auto !important; transition: none !important; }
 }
 
+/* Names that wrap instead of "…" (see lib/fit.js). */
+@utility text-fit {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+
 /* ───────────── App feel (phones) ───────────── */
 /* Never wider than the screen: nothing can push the page sideways, so the
    sticky header and the content always line up edge to edge on any phone.

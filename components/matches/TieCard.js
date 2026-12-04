@@ -81,9 +81,9 @@ function LineupLine({ court }) {
   if (!a.length && !b.length && !umpire) return null;
   return (
     <p className="mt-1 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] gap-2 text-[11px] font-medium leading-tight text-muted">
-      <span className="truncate">{a.join(" & ")}</span>
+      <span className="text-fit">{a.join(" & ")}</span>
       <span className="text-muted/60">{umpire ? `Ump: ${umpire}` : ""}</span>
-      <span className="truncate text-right">{b.join(" & ")}</span>
+      <span className="text-fit text-right">{b.join(" & ")}</span>
     </p>
   );
 }

@@ -6,6 +6,7 @@ import Skeleton, { ErrorNote, PageTitle } from "@/components/ui/Skeleton";
 import { useState } from "react";
 import { computeStandings, swissMatches, tieResult } from "@/lib/tournament";
 import { useLiveData } from "@/components/providers/LiveDataProvider";
+import { fitSize } from "@/lib/fit";
 
 const signed = (n) => (n > 0 ? `+${n}` : `${n}`);
 const TOP = 4;
@@ -113,7 +114,7 @@ export function TopFour({ rows, compact = false, qual = true }) {
               >
                 <Rank rank={r.rank} size={compact ? "sm" : "md"} />
 
-                <span className={`min-w-0 truncate font-bold ${compact ? "text-[15px]" : "text-base"}`}>{r.team.name}</span>
+                <span className={`text-fit font-bold leading-tight ${fitSize(r.team.name, compact ? ["text-[15px]", "text-sm", "text-[13px]"] : ["text-base", "text-[15px]", "text-sm"])}`}>{r.team.name}</span>
 
                 {/* Record (phones / compact) */}
                 <span className={`font-bold ${compact ? "text-sm" : "text-xl md:hidden"}`}>
@@ -244,7 +245,7 @@ export default function StandingsView() {
                 >
                   <span className="absolute inset-y-0 left-0 w-[3px] bg-accent opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
                   <span className="text-muted"><Rank rank={r.rank} /></span>
-                  <span className="min-w-0 truncate text-base text-ink-strong">{r.team.name}</span>
+                  <span className={`text-fit leading-tight text-ink-strong ${fitSize(r.team.name, ["text-base", "text-[15px]", "text-sm"])}`}>{r.team.name}</span>
                   <span className="text-xl font-semibold text-ink-strong md:hidden"><Flash value={`${r.wins}-${r.losses}`} /></span>
                   <StatStrip r={r} />
 

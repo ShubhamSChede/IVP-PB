@@ -9,6 +9,7 @@ import Skeleton, { ErrorNote } from "@/components/ui/Skeleton";
 import { teamAnalysis } from "@/lib/tournament";
 import { useEditor } from "@/components/providers/EditorProvider";
 import { useLiveData } from "@/components/providers/LiveDataProvider";
+import { fitSize } from "@/lib/fit";
 
 const signed = (n) => (n == null ? "–" : n > 0 ? `+${n}` : `${n}`);
 
@@ -75,7 +76,7 @@ function HistoryCard({ h, teamsById }) {
         )}
       </div>
       <div className="flex items-center justify-between gap-3">
-        <p className="min-w-0 truncate text-base text-ink-strong">
+        <p className={`text-fit leading-tight text-ink-strong ${fitSize(opp?.name, ["text-base", "text-[15px]", "text-sm"], { mid: 20, small: 28 })}`}>
           <span className="text-muted">vs </span>
           {opp ? <Link href={`/teams/${opp.code}`} className="hover:underline">{opp.name}</Link> : "TBD"}
         </p>
@@ -89,7 +90,7 @@ function HistoryCard({ h, teamsById }) {
               <span className={`tabular-nums ${c.won ? "text-accent-ink" : c.won === false ? "text-ink" : "text-muted"}`}>
                 {c.us ?? "–"}–{c.them ?? "–"}
               </span>
-              <span className="truncate text-xs font-medium text-muted">{c.ourPlayers.join(" & ")}</span>
+              <span className="text-fit text-xs font-medium leading-tight text-muted">{c.ourPlayers.join(" & ")}</span>
             </li>
           ))}
         </ul>
@@ -204,7 +205,7 @@ export default function TeamDetail({ code }) {
         <ul className="divide-y divide-line/70 rounded-2xl border border-line bg-surface">
           {a.players.map(({ player, sets, won, ptsFor, ptsAgainst }) => (
             <li key={player.id} className="flex items-center gap-3 px-4 py-3">
-              <span className="min-w-0 flex-1 truncate text-ink-strong">
+              <span className="text-fit flex-1 leading-tight text-ink-strong">
                 {player.name}
                 {player.gender === "F" && <span className="ml-1.5 rounded-md border border-accent/50 px-1.5 text-[10px] text-accent-ink">F</span>}
               </span>

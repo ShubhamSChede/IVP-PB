@@ -11,6 +11,7 @@ import { sourceLabel, tieResult } from "@/lib/tournament";
 import { useEditor } from "@/components/providers/EditorProvider";
 import { useLiveData } from "@/components/providers/LiveDataProvider";
 import { useToast } from "@/components/providers/ToastProvider";
+import { fitSize } from "@/lib/fit";
 
 const FIELDS = [
   ["wave", "Wave"],
@@ -155,7 +156,7 @@ export default function ScheduleView() {
                           {it.wave} · {it.phase}
                         </p>
                         {m ? (
-                          <Link href="/matches" className="mt-0.5 block truncate text-base text-ink-strong">{fixture}</Link>
+                          <Link href="/matches" className={`text-fit mt-0.5 block leading-snug text-ink-strong ${fitSize(fixture, ["text-base", "text-[15px]", "text-sm"], { mid: 30, small: 42, word: 14 })}`}>{fixture}</Link>
                         ) : (
                           <p className="mt-0.5 text-base wrap-break-word text-ink-strong">{fixture}</p>
                         )}

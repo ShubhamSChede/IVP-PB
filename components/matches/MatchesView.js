@@ -9,6 +9,7 @@ import { currentStage, podium, swissMatches, tieResult } from "@/lib/tournament"
 import { useEditor } from "@/components/providers/EditorProvider";
 import { useLiveData } from "@/components/providers/LiveDataProvider";
 import { useToast } from "@/components/providers/ToastProvider";
+import { fitSize } from "@/lib/fit";
 
 const TABS = [
   { key: 1, short: "R1", long: "Round 1" },
@@ -28,7 +29,13 @@ export function Podium({ matches }) {
         {places.map((p, i) => (
           <li key={p.place} className="rounded-md border border-line bg-surface p-3">
             <p className="text-xs font-medium text-muted">{p.place}</p>
-            <p className={`truncate ${i === 0 ? "text-xl text-accent-ink" : "text-base text-ink-strong"}`}>
+            <p
+              className={`text-fit mt-0.5 leading-tight ${i === 0 ? "text-accent-ink" : "text-ink-strong"} ${fitSize(
+                teamsById.get(p.teamId)?.name ?? "TBD",
+                i === 0 ? ["text-xl", "text-lg", "text-base"] : ["text-base", "text-[15px]", "text-sm"],
+                { mid: 12, small: 18 }
+              )}`}
+            >
               {teamsById.get(p.teamId)?.name ?? "TBD"}
             </p>
           </li>

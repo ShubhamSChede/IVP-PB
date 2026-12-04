@@ -4,6 +4,7 @@ import Link from "next/link";
 import Skeleton, { ErrorNote, PageTitle } from "@/components/ui/Skeleton";
 import { computeStandings } from "@/lib/tournament";
 import { useLiveData } from "@/components/providers/LiveDataProvider";
+import { fitSize } from "@/lib/fit";
 
 export default function TeamsView() {
   const { teams, matches, playersByTeam, loaded, error } = useLiveData();
@@ -26,8 +27,8 @@ export default function TeamsView() {
                   <div className="flex items-start gap-3">
                     <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-accent/15 text-sm text-accent-ink">{t.code}</span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-lg text-ink-strong">{t.name}</p>
-                      <p className="truncate text-sm font-medium text-muted">{t.captain ? `Capt. ${t.captain}` : "No captain set"}</p>
+                      <p className={`text-fit leading-tight text-ink-strong ${fitSize(t.name, ["text-lg", "text-base", "text-[15px]"], { mid: 18, small: 26 })}`}>{t.name}</p>
+                      <p className="text-fit mt-0.5 text-sm font-medium text-muted">{t.captain ? `Capt. ${t.captain}` : "No captain set"}</p>
                     </div>
                     {s?.played > 0 && (
                       <div className="text-right">

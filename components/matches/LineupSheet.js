@@ -18,7 +18,7 @@ function PairPicker({ team, players, value, onChange, label }) {
   };
   return (
     <div>
-      <p className="mb-1.5 truncate text-sm font-medium text-muted">{label ?? team?.name}</p>
+      <p className="text-fit mb-1.5 text-sm font-medium leading-tight text-muted">{label ?? team?.name}</p>
       <div className="grid grid-cols-2 gap-2">
         {[0, 1].map((i) => (
           <Select key={i} value={[p1, p2][i]} onChange={(e) => set(i, e.target.value)} aria-label={`${team?.name} player ${i + 1}`}>
