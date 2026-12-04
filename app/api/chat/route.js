@@ -1,7 +1,10 @@
 import { getEditor } from "@/lib/auth";
 import { getAdminSupabase } from "@/lib/supabase/admin";
+import { resolveChatName } from "@/lib/verified";
 
 // POST /api/chat { author, body, reply_to? } — anyone can post; editors are tagged.
+// Verified members post as "Nathan#4821" once (or with their device cookie)
+// and get is_verified; anyone else using a verified name is refused.
 // Per-IP limits (per server instance): 1 message / 1.5s, 12 / minute.
 
 const recent = new Map(); // ip -> timestamps
@@ -21,14 +24,20 @@ export async function POST(request) {
 
   const payload = await request.json().catch(() => ({}));
   const editor = await getEditor();
-  const author = editor?.name ?? clean(payload.author, 40);
   const body = clean(payload.body, 500);
-  if (!author) return Response.json({ error: "Pick a name first" }, { status: 400 });
   if (!body) return Response.json({ error: "Message is empty" }, { status: 400 });
 
-  // Reply: keep a short snapshot of the original for the quote.
   const db = getAdminSupabase();
-  const row = { author, body, is_editor: Boolean(editor) };
+  let author = editor?.name;
+  let verified = false;
+  if (!author) {
+    const who = await resolveChatName(db, clean(payload.author, 48), ip);
+    if (who.error) return Response.json({ error: who.error, needsCode: who.needsCode ?? false }, { status: who.status });
+    ({ name: author, verified } = who);
+  }
+
+  // Reply: keep a short snapshot of the original for the quote.
+  const row = { author, body, is_editor: Boolean(editor), ...(verified ? { is_verified: true } : {}) };
   const replyTo = Number(payload.reply_to);
   if (Number.isSafeInteger(replyTo) && replyTo > 0) {
     const { data: orig } = await db.from("chat_messages").select("id, author, body").eq("id", replyTo).maybeSingle();

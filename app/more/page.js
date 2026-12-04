@@ -3,6 +3,7 @@ import Icon from "@/components/ui/Icon";
 import { PageTitle } from "@/components/ui/Skeleton";
 import InstallHint from "@/components/layout/InstallHint";
 import DangerZone from "@/components/more/DangerZone";
+import VerifiedMembers from "@/components/more/VerifiedMembers";
 
 const LINKS = [
   { href: "/teams", label: "Teams", desc: "Rosters, history & player stats", icon: "teams" },
@@ -30,6 +31,7 @@ export default function MorePage() {
         ))}
       </ul>
       <InstallHint />
+      <VerifiedMembers />
       <DangerZone />
     </div>
   );

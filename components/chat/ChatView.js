@@ -9,6 +9,7 @@ import { useEditor } from "@/components/providers/EditorProvider";
 import { useLiveData } from "@/components/providers/LiveDataProvider";
 import { useToast } from "@/components/providers/ToastProvider";
 import stickerPack from "@/public/stickers/manifest.json";
+import VerifiedTick from "@/components/ui/VerifiedTick";
 
 // Messenger-style chat: newest at the bottom, composer pinned above the tab
 // bar, auto-scrolls on new messages only if you're already at the bottom.
@@ -56,17 +57,24 @@ function jumpTo(id) {
 
 function NamePrompt({ onSave }) {
   const [name, setName] = useState("");
+  const [busy, setBusy] = useState(false);
   return (
     <form
-      onSubmit={(e) => {
+      onSubmit={async (e) => {
         e.preventDefault();
-        if (name.trim()) onSave(name.trim().slice(0, 40));
+        if (!name.trim() || busy) return;
+        setBusy(true);
+        try {
+          await onSave(name.trim());
+        } finally {
+          setBusy(false);
+        }
       }}
       className="flex gap-2"
     >
-      <TextInput value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name to join the chat" maxLength={40} autoComplete="nickname" />
-      <button className="h-12 shrink-0 rounded-xl bg-accent px-5 text-base text-on-accent disabled:opacity-40" disabled={!name.trim()}>
-        Join
+      <TextInput value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name to join the chat" maxLength={48} autoComplete="nickname" />
+      <button className="h-12 shrink-0 rounded-xl bg-accent px-5 text-base text-on-accent disabled:opacity-40" disabled={!name.trim() || busy}>
+        {busy ? "…" : "Join"}
       </button>
     </form>
   );
@@ -99,7 +107,11 @@ function PinnedBar({ pins, isEditor, onUnpin, toast }) {
             <Icon name="pin" size={12} /> Pinned{pins.length > 1 ? ` · ${i + 1}/${pins.length}` : ""}
           </p>
           <p className="truncate text-sm text-ink-strong">
-            <span className="font-semibold">{pin.author}:</span> {preview(pin.body)}
+            <span className="font-semibold">
+              {pin.author}
+              {pin.is_verified && <> <VerifiedTick size={12} /></>}:
+            </span>{" "}
+            {preview(pin.body)}
           </p>
         </button>
         {isEditor && (
@@ -218,6 +230,11 @@ export default function ChatView() {
       setPicker(false);
     } catch (err) {
       toast(err.message, "error");
+      if (err.data?.needsCode) {
+        // This device isn't verified for that name any more: ask for the name again.
+        localStorage.removeItem(NAME_KEY);
+        setName("");
+      }
     } finally {
       setSending(false);
     }
@@ -325,6 +342,7 @@ export default function ChatView() {
                 {!grouped && (
                   <p className={`mb-1 flex items-center gap-1.5 px-1 text-xs ${mine ? "text-muted" : "text-ink"}`}>
                     {mine ? "You" : m.author}
+                    {m.is_verified && <VerifiedTick />}
                     {m.is_editor && <span className="rounded-md bg-accent px-1.5 text-[10px] text-on-accent">Organiser</span>}
                     <span className="font-medium text-muted">{time(m.created_at)}</span>
                   </p>
@@ -414,9 +432,15 @@ export default function ChatView() {
         <div className="mx-auto max-w-3xl">
           {!me ? (
             <NamePrompt
-              onSave={(n) => {
-                localStorage.setItem(NAME_KEY, n);
-                setName(n);
+              onSave={async (typed) => {
+                try {
+                  const { name: n, verified } = await api("/api/chat/verify", { body: { name: typed } });
+                  localStorage.setItem(NAME_KEY, n);
+                  setName(n);
+                  if (verified) toast(`Verified as ${n}`);
+                } catch (err) {
+                  toast(err.message, "error");
+                }
               }}
             />
           ) : (
