@@ -5,7 +5,7 @@ truncate activity_log, chat_messages, schedule_items, matches, players, teams, r
 insert into settings (key, label, value, notes, sort) values
   ('total_teams', 'Total Teams', '10', 'Team names & rosters are edited on the Teams page; everything updates live.', 0),
   ('roster_pairings', 'Roster & Pairings', '6 Players', 'Min. 1 female player per team. Captains decide the 3 pairs & court assignments on the spot before each tie.', 1),
-  ('tournament_courts', 'Tournament Courts', '3', 'All 3 sets of a team tie run simultaneously on Courts 1, 2, and 3 (best of 3 sets wins the tie).', 2),
+  ('tournament_courts', 'Tournament Courts', '3', 'All 3 sets of a team tie run simultaneously on Courts 4, 5, and 6 (best of 3 sets wins the tie).', 2),
   ('practice_warmup_court', 'Practice / Warm-up Court', '1', 'A separate court is reserved strictly for next-wave teams to warm up 5 mins before their slot.', 3),
   ('event_window', 'Event Window', '3:30 PM – 10:00 PM', '390 mins total: 330 mins net play + 45 mins break + 15 mins trophy wrap-up.', 4),
   ('midevent_break', 'Mid-Event Break', '45 mins', 'Scheduled 7:15 PM – 8:00 PM after Swiss Round 3 (dinner + Top-4 seed check).', 5),
@@ -18,8 +18,8 @@ insert into settings (key, label, value, notes, sort) values
 
 insert into settings (key, label, value, notes, sort) values
   ('event_title', 'Event Title', 'IVP Pickleball 2026', 'Shown in the site header', 100),
-  ('how_to_run', 'How To Run (Tournament Day)', '1. Teams Tab: Enter your 10 team names, captains, and 6-player rosters. Pairings are flexible—captains assign pairs to Courts 1–3 on the spot.
-2. Swiss Round 1 (3:30 PM – 4:45 PM): Enter Court 3, 4 and 5 scores in the yellow cells on ''Swiss_Matches'' for ties T01–T05.
+  ('how_to_run', 'How To Run (Tournament Day)', '1. Teams Tab: Enter your 10 team names, captains, and 6-player rosters. Pairings are flexible—captains assign pairs to Courts 4–6 on the spot.
+2. Swiss Round 1 (3:30 PM – 4:45 PM): Enter Court 4, 5 and 6 scores in the yellow cells on ''Swiss_Matches'' for ties T01–T05.
 3. Auto-Fill Round 2 (4:45 PM – 6:00 PM): The instant all 5 Round 1 ties are marked ''Completed'', Round 2 (T06–T10) auto-populates with 1–0 vs 1–0, 1–0 vs 0–1 (no rematch), and 0–1 vs 0–1!
 4. Auto-Fill Round 3 (6:00 PM – 7:15 PM): The instant all 5 Round 2 ties are ''Completed'', Round 3 (T11–T15) auto-populates matching records (2–0, 1–1, 0–2) with automatic rematch avoidance!
 5. IPL Playoffs (8:00 PM – 9:45 PM): Top 4 from ''Standings'' auto-populate into ''IPL_Playoffs'' (Q1: 1v2, Eliminator: 3v4). Enter scores to auto-advance to Q2, Grand Final, and Podium.', null, 101);
@@ -44,7 +44,7 @@ insert into rules (code, category, topic, ruling, sort) values
   ('R17', 'Kitchen (NVZ) Rules', 'Re-Establishing Feet', 'After stepping into the Kitchen to play a bounced ball, BOTH feet must clearly touch the ground outside the Kitchen before the player can legally hit a volley.', 21),
   ('R18', 'Faults & Logistics', 'Net Touch & Body Hit', 'Touching the net or net post with your body, paddle, or clothing while the ball is in play is a FAULT. If a live ball hits a player''s body/clothes (other than paddle hand below wrist), it is a FAULT.', 22),
   ('R19', 'Faults & Logistics', 'Double Hits & Carries', 'An unintentional double hit on one continuous single-direction swing is LEGAL. Deliberately catching, carrying, or scooping the ball on the paddle is a FAULT.', 23),
-  ('R20', 'Faults & Logistics', 'On-the-Spot Lineups & Punctuality', 'Captains must submit Court 3, 4 & 5 pairings simultaneously 2 minutes before the wave starts. Teams not on court within 3 minutes of their wave start forfeit 0–15 on the delayed court(s).', 24),
+  ('R20', 'Faults & Logistics', 'On-the-Spot Lineups & Punctuality', 'Captains must submit Court 4, 5 & 6 pairings simultaneously 2 minutes before the wave starts. Teams not on court within 3 minutes of their wave start forfeit 0–15 on the delayed court(s).', 24),
   ('SPIRIT', 'Spirit of the Game', 'Spirit of the Game', 'Respect umpires, linesmen, and opponents. Any edge-case situation not listed above will be decided by the Tournament Organizers and their decision will be final.', 99);
 
 insert into teams (code, name, captain, sort) values
@@ -155,25 +155,25 @@ update matches set team_a_id = (select id from teams where name = 'Niki Team'), 
 update matches set team_a_id = (select id from teams where name = 'Ankit Team'), team_b_id = (select id from teams where name = 'Haider Team') where id = 'SW-R1-T05';
 
 insert into schedule_items (wave, start_time, end_time, mins, phase, match_id, title, format, warmup, officials, sort) values
-  ('W01', '03:30 PM', '03:45 PM', 15, 'Swiss Round 1', 'SW-R1-T01', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 02 teams warm-up', 'Ct1: ___ | Ct2: ___ | Ct3: ___', 1),
-  ('W02', '03:45 PM', '04:00 PM', 15, 'Swiss Round 1', 'SW-R1-T02', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 03 teams warm-up', 'Ct1: ___ | Ct2: ___ | Ct3: ___', 2),
-  ('W03', '04:00 PM', '04:15 PM', 15, 'Swiss Round 1', 'SW-R1-T03', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 04 teams warm-up', 'Ct1: ___ | Ct2: ___ | Ct3: ___', 3),
-  ('W04', '04:15 PM', '04:30 PM', 15, 'Swiss Round 1', 'SW-R1-T04', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 05 teams warm-up', 'Ct1: ___ | Ct2: ___ | Ct3: ___', 4),
-  ('W05', '04:30 PM', '04:45 PM', 15, 'Swiss Round 1', 'SW-R1-T05', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 06 teams warm-up', 'Ct1: ___ | Ct2: ___ | Ct3: ___', 5),
-  ('W06', '04:45 PM', '05:00 PM', 15, 'Swiss Round 2', 'SW-R2-T06', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 07 teams warm-up', 'Ct1: ___ | Ct2: ___ | Ct3: ___', 6),
-  ('W07', '05:00 PM', '05:15 PM', 15, 'Swiss Round 2', 'SW-R2-T07', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 08 teams warm-up', 'Ct1: ___ | Ct2: ___ | Ct3: ___', 7),
-  ('W08', '05:15 PM', '05:30 PM', 15, 'Swiss Round 2', 'SW-R2-T08', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 09 teams warm-up', 'Ct1: ___ | Ct2: ___ | Ct3: ___', 8),
-  ('W09', '05:30 PM', '05:45 PM', 15, 'Swiss Round 2', 'SW-R2-T09', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 10 teams warm-up', 'Ct1: ___ | Ct2: ___ | Ct3: ___', 9),
-  ('W10', '05:45 PM', '06:00 PM', 15, 'Swiss Round 2', 'SW-R2-T10', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 11 teams warm-up', 'Ct1: ___ | Ct2: ___ | Ct3: ___', 10),
-  ('W11', '06:00 PM', '06:15 PM', 15, 'Swiss Round 3', 'SW-R3-T11', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 12 teams warm-up', 'Ct1: ___ | Ct2: ___ | Ct3: ___', 11),
-  ('W12', '06:15 PM', '06:30 PM', 15, 'Swiss Round 3', 'SW-R3-T12', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 13 teams warm-up', 'Ct1: ___ | Ct2: ___ | Ct3: ___', 12),
-  ('W13', '06:30 PM', '06:45 PM', 15, 'Swiss Round 3', 'SW-R3-T13', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 14 teams warm-up', 'Ct1: ___ | Ct2: ___ | Ct3: ___', 13),
-  ('W14', '06:45 PM', '07:00 PM', 15, 'Swiss Round 3', 'SW-R3-T14', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 15 teams warm-up', 'Ct1: ___ | Ct2: ___ | Ct3: ___', 14),
-  ('W15', '07:00 PM', '07:15 PM', 15, 'Swiss Round 3', 'SW-R3-T15', null, '3 Parallel Sets (15 pts, Cap 17)', 'Break / cool-down', 'Ct1: ___ | Ct2: ___ | Ct3: ___', 15),
+  ('W01', '03:30 PM', '03:45 PM', 15, 'Swiss Round 1', 'SW-R1-T01', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 02 teams warm-up', 'Ct4: ___ | Ct5: ___ | Ct6: ___', 1),
+  ('W02', '03:45 PM', '04:00 PM', 15, 'Swiss Round 1', 'SW-R1-T02', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 03 teams warm-up', 'Ct4: ___ | Ct5: ___ | Ct6: ___', 2),
+  ('W03', '04:00 PM', '04:15 PM', 15, 'Swiss Round 1', 'SW-R1-T03', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 04 teams warm-up', 'Ct4: ___ | Ct5: ___ | Ct6: ___', 3),
+  ('W04', '04:15 PM', '04:30 PM', 15, 'Swiss Round 1', 'SW-R1-T04', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 05 teams warm-up', 'Ct4: ___ | Ct5: ___ | Ct6: ___', 4),
+  ('W05', '04:30 PM', '04:45 PM', 15, 'Swiss Round 1', 'SW-R1-T05', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 06 teams warm-up', 'Ct4: ___ | Ct5: ___ | Ct6: ___', 5),
+  ('W06', '04:45 PM', '05:00 PM', 15, 'Swiss Round 2', 'SW-R2-T06', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 07 teams warm-up', 'Ct4: ___ | Ct5: ___ | Ct6: ___', 6),
+  ('W07', '05:00 PM', '05:15 PM', 15, 'Swiss Round 2', 'SW-R2-T07', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 08 teams warm-up', 'Ct4: ___ | Ct5: ___ | Ct6: ___', 7),
+  ('W08', '05:15 PM', '05:30 PM', 15, 'Swiss Round 2', 'SW-R2-T08', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 09 teams warm-up', 'Ct4: ___ | Ct5: ___ | Ct6: ___', 8),
+  ('W09', '05:30 PM', '05:45 PM', 15, 'Swiss Round 2', 'SW-R2-T09', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 10 teams warm-up', 'Ct4: ___ | Ct5: ___ | Ct6: ___', 9),
+  ('W10', '05:45 PM', '06:00 PM', 15, 'Swiss Round 2', 'SW-R2-T10', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 11 teams warm-up', 'Ct4: ___ | Ct5: ___ | Ct6: ___', 10),
+  ('W11', '06:00 PM', '06:15 PM', 15, 'Swiss Round 3', 'SW-R3-T11', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 12 teams warm-up', 'Ct4: ___ | Ct5: ___ | Ct6: ___', 11),
+  ('W12', '06:15 PM', '06:30 PM', 15, 'Swiss Round 3', 'SW-R3-T12', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 13 teams warm-up', 'Ct4: ___ | Ct5: ___ | Ct6: ___', 12),
+  ('W13', '06:30 PM', '06:45 PM', 15, 'Swiss Round 3', 'SW-R3-T13', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 14 teams warm-up', 'Ct4: ___ | Ct5: ___ | Ct6: ___', 13),
+  ('W14', '06:45 PM', '07:00 PM', 15, 'Swiss Round 3', 'SW-R3-T14', null, '3 Parallel Sets (15 pts, Cap 17)', 'Wave 15 teams warm-up', 'Ct4: ___ | Ct5: ___ | Ct6: ___', 14),
+  ('W15', '07:00 PM', '07:15 PM', 15, 'Swiss Round 3', 'SW-R3-T15', null, '3 Parallel Sets (15 pts, Cap 17)', 'Break / cool-down', 'Ct4: ___ | Ct5: ___ | Ct6: ___', 15),
   ('BREAK', '07:15 PM', '08:00 PM', 45, 'Mid-Event Break', null, 'Dinner / Refreshments & Top-4 Seed Verification', 'No Matches', 'Open / Rest', 'Organizers', 16),
-  ('W16', '08:00 PM', '08:20 PM', 20, 'IPL Playoffs', 'PL-Q1', null, 'Qualifier 1 — 3 Sets (15 pts, Cap 17)', 'Eliminator teams warm-up', 'Ct1: ___ | Ct2: ___ | Ct3: ___', 17),
-  ('W17', '08:20 PM', '08:40 PM', 20, 'IPL Playoffs', 'PL-EL', null, 'Eliminator — 3 Sets (15 pts, Cap 17)', 'Q1 Loser cool-down', 'Ct1: ___ | Ct2: ___ | Ct3: ___', 18),
-  ('W18', '08:40 PM', '09:05 PM', 25, 'IPL Playoffs', 'PL-Q2', null, 'Qualifier 2 — 3 Sets (21 pts, Cap 23)', 'Q1 Winner light warm-up', 'Ct1: ___ | Ct2: ___ | Ct3: ___', 19),
+  ('W16', '08:00 PM', '08:20 PM', 20, 'IPL Playoffs', 'PL-Q1', null, 'Qualifier 1 — 3 Sets (15 pts, Cap 17)', 'Eliminator teams warm-up', 'Ct4: ___ | Ct5: ___ | Ct6: ___', 17),
+  ('W17', '08:20 PM', '08:40 PM', 20, 'IPL Playoffs', 'PL-EL', null, 'Eliminator — 3 Sets (15 pts, Cap 17)', 'Q1 Loser cool-down', 'Ct4: ___ | Ct5: ___ | Ct6: ___', 18),
+  ('W18', '08:40 PM', '09:05 PM', 25, 'IPL Playoffs', 'PL-Q2', null, 'Qualifier 2 — 3 Sets (21 pts, Cap 23)', 'Q1 Winner light warm-up', 'Ct4: ___ | Ct5: ___ | Ct6: ___', 19),
   ('BUFF', '09:05 PM', '09:20 PM', 15, 'Buffer / Rest', null, 'Overrun Buffer + Rest for Qualifier 2 Winner', 'Court Reset', 'Finalists warm-up', 'Organizers', 20),
-  ('W19', '09:20 PM', '09:45 PM', 25, 'Grand Final', 'PL-GF', null, 'Grand Final — 3 Sets (21 pts, Cap 23)', 'Trophy desk prep', 'Ct1: ___ | Ct2: ___ | Ct3: ___', 21),
+  ('W19', '09:20 PM', '09:45 PM', 25, 'Grand Final', 'PL-GF', null, 'Grand Final — 3 Sets (21 pts, Cap 23)', 'Trophy desk prep', 'Ct4: ___ | Ct5: ___ | Ct6: ___', 21),
   ('END', '09:45 PM', '10:00 PM', 15, 'Closing', null, 'Trophy Celebration, Group Photos & Wrap-up', 'Awards Ceremony', 'Pack-up', 'All Teams', 22);

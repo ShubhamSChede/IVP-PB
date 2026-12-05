@@ -41,7 +41,7 @@ create table if not exists players (
 create index if not exists players_team_idx on players(team_id);
 
 -- One row per tie (Swiss T01–T15 + playoffs Q1/EL/Q2/GF).
--- A tie = 3 parallel sets on Courts 1–3; best of 3 sets wins.
+-- A tie = 3 parallel sets on Courts 4–6; best of 3 sets wins.
 create table if not exists matches (
   id          text primary key,               -- 'SW-R1-T01', 'PL-Q1', ...
   stage       text not null check (stage in ('swiss', 'playoff')),

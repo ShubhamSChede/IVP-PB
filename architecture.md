@@ -39,7 +39,7 @@ No TypeScript, no ORM, no global state library: React state plus a small realtim
 
 ### Tournament logic (ported from the workbook formulas)
 
-- **Tie** = 3 sets played at the same time on Courts 1–3. The team that wins more sets wins the tie. A tie is *Completed* when all 6 court scores are entered. *In Progress* means some are entered; *Pending* means none.
+- **Tie** = 3 sets played at the same time on Courts 4–6. The team that wins more sets wins the tie. A tie is *Completed* when all 6 court scores are entered. *In Progress* means some are entered; *Pending* means none.
 - **Scoring**: Swiss, Q1 and Eliminator are played to 15, capped at 17. Q2 and the Grand Final are played to 21, capped at 23. Rally scoring, win by 2. The editor checks entered scores against these limits and warns (does not block) if a score looks wrong.
 - **Ranking order** (same as the `Sort Score` formula): 1) tie wins → 2) sets won → 3) point difference → 4) points for → 5) original team order.
 - **Round 1**: fixed draw T01 v T02, T03 v T04, T05 v T06, T07 v T08, T09 v T10.
@@ -109,7 +109,7 @@ Standings, pairings shown before they are saved, team analysis and the podium ar
 - **Field-level writes.** Each input saves only its own column (`PATCH {c2_a: 13}`), not the whole row. Two people scoring different courts of the same tie never overwrite each other. If two people edit the *same* field, the last write wins, and the other editor sees the new value appear instantly.
 - **Optimistic UI.** The input updates at once, saves in the background, and rolls back with a toast if the save fails.
 - **Presence.** A Supabase Presence channel shows "3 editors online" and marks a tie as *"Asha is editing"* while someone has it focused. Most collisions are avoided before they happen.
-- **Server-side follow-ups.** The score route writes an `activity_log` line ("Team 3 take Court 2, 15–11") and, if a round just finished, runs auto-pairing. Auto-pairing is idempotent (it skips rounds with `pairing_locked`), so two editors finishing the round at the same moment can't pair it twice.
+- **Server-side follow-ups.** The score route writes an `activity_log` line ("Team 3 take Court 5, 15–11") and, if a round just finished, runs auto-pairing. Auto-pairing is idempotent (it skips rounds with `pairing_locked`), so two editors finishing the round at the same moment can't pair it twice.
 
 ---
 
